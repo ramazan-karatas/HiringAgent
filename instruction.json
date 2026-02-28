@@ -1,0 +1,312 @@
+{
+  "project": {
+    "name": "AI Recruitment Screening Agent with Monad On-Chain Proof",
+    "network": "Monad (EVM-compatible high-performance L1)",
+    "one_liner": "An AI-powered recruitment screening agent that evaluates CVs against job descriptions, generates explainable suitability scores, charges per evaluation, and anchors evaluation proofs on the Monad blockchain.",
+    "core_outputs": [
+      "Suitability score (0-100) with weighted subscores",
+      "Strengths and skill gaps analysis",
+      "Improvement recommendations",
+      "On-chain evaluation proof (hash + metadata)",
+      "Payment-gated AI evaluation via Monad smart contracts"
+    ]
+  },
+
+  "vision": {
+    "problem": "Recruiters manually screen large volumes of CVs with inconsistent criteria. Candidates lack transparent feedback.",
+    "solution": "An AI agent that performs structured, explainable, and reproducible CV-job matching while storing tamper-proof evaluation proofs on Monad.",
+    "value_proposition": [
+      "Transparent AI evaluation",
+      "Blockchain-backed integrity",
+      "Explainable decision outputs",
+      "Pay-per-evaluation business model"
+    ]
+  },
+
+  "system_architecture": {
+    "architecture_style": "Event-driven microservice architecture with on-chain proof anchoring",
+    "components": [
+      {
+        "name": "Frontend Web Application",
+        "purpose": "User interface for applicants and recruiters",
+        "tech_options": ["React (Next.js or Vite)"],
+        "features": [
+          "CV upload",
+          "Job description input/view",
+          "Wallet connect (Monad-compatible wallet)",
+          "On-chain payment flow",
+          "Evaluation report dashboard",
+          "Proof verification UI"
+        ]
+      },
+      {
+        "name": "Backend API Service",
+        "purpose": "Core orchestration layer",
+        "tech_options": ["FastAPI", "NestJS", "Spring Boot"],
+        "responsibilities": [
+          "Authentication and authorization",
+          "Signed file upload generation",
+          "Evaluation job creation",
+          "Payment verification (Monad RPC)",
+          "Evaluation status tracking",
+          "On-chain transaction recording"
+        ]
+      },
+      {
+        "name": "AI Agent Worker",
+        "purpose": "Asynchronous evaluation processor",
+        "tech_options": ["Celery", "BullMQ", "Temporal"],
+        "responsibilities": [
+          "CV parsing and normalization",
+          "Job description analysis",
+          "Scoring computation",
+          "Explainability report generation",
+          "Canonical JSON generation",
+          "Keccak256 hashing",
+          "On-chain commit via smart contract"
+        ]
+      },
+      {
+        "name": "Storage Layer",
+        "purpose": "Secure off-chain storage",
+        "tech_options": ["S3-compatible storage (MinIO, AWS S3)"],
+        "data_stored": [
+          "Encrypted CV files",
+          "Full evaluation report JSON",
+          "Hash references"
+        ]
+      },
+      {
+        "name": "Database",
+        "tech": "PostgreSQL",
+        "tables": [
+          "users",
+          "jobs",
+          "applications",
+          "evaluations",
+          "payments",
+          "audit_logs"
+        ]
+      },
+      {
+        "name": "Monad Blockchain Layer",
+        "purpose": "Payment processing and immutable evaluation proof storage",
+        "integration": [
+          "Smart contracts deployed on Monad",
+          "Backend RPC interaction",
+          "Event listener/indexer"
+        ]
+      }
+    ]
+  },
+
+  "evaluation_pipeline": {
+    "step_1": "Applicant uploads CV (stored encrypted off-chain)",
+    "step_2": "Applicant pays evaluation fee via Monad smart contract",
+    "step_3": "Payment event emitted on-chain",
+    "step_4": "Backend verifies payment and queues evaluation job",
+    "step_5": "AI worker parses CV and job description",
+    "step_6": "Agent computes weighted score and structured report",
+    "step_7": "Canonical JSON generated and hashed (keccak256)",
+    "step_8": "Evaluation summary hash committed on-chain",
+    "step_9": "User views report and proof verification"
+  },
+
+  "scoring_model": {
+    "dimensions": [
+      {
+        "name": "Skills Match",
+        "weight": 0.35,
+        "signals": ["technical skills", "tools", "certifications"]
+      },
+      {
+        "name": "Experience Alignment",
+        "weight": 0.30,
+        "signals": ["years of experience", "industry similarity", "role match"]
+      },
+      {
+        "name": "Responsibility Overlap",
+        "weight": 0.20,
+        "signals": ["project ownership", "leadership", "deliverables"]
+      },
+      {
+        "name": "Education & Language",
+        "weight": 0.10,
+        "signals": ["degree relevance", "language proficiency"]
+      },
+      {
+        "name": "Constraints Compatibility",
+        "weight": 0.05,
+        "signals": ["location", "remote/onsite fit"]
+      }
+    ],
+    "output_requirements": [
+      "Overall score (0-100)",
+      "Subscores with rationale",
+      "Strengths list",
+      "Skill gaps list",
+      "Improvement recommendations",
+      "Confidence score"
+    ]
+  },
+
+  "canonical_report_schema": {
+    "description": "Structured JSON report used for hashing and verification",
+    "required_fields": [
+      "evaluationId",
+      "jobId",
+      "overallScore",
+      "subscores",
+      "strengths",
+      "gaps",
+      "recommendations",
+      "confidence",
+      "modelMetadata",
+      "timestamps"
+    ]
+  },
+
+  "monad_smart_contract_design": {
+    "contracts": [
+      {
+        "name": "EvaluationPayment",
+        "purpose": "Handles pay-per-evaluation fees",
+        "functions": [
+          "payForEvaluation(jobId, evalId) payable",
+          "isPaid(evalId) view returns (bool)",
+          "setEvaluationPrice(price) onlyOwner"
+        ],
+        "events": [
+          "PaymentReceived(payer, jobId, evalId, amount, timestamp)"
+        ]
+      },
+      {
+        "name": "EvaluationRegistry",
+        "purpose": "Stores evaluation proof hash and metadata",
+        "functions": [
+          "commitEvaluation(evalId, applicantCommitment, scoreBucket, summaryHash, modelVersionHash)"
+        ],
+        "events": [
+          "EvaluationCommitted(evalId, summaryHash, scoreBucket, timestamp)"
+        ]
+      }
+    ],
+    "on_chain_data_policy": [
+      "Never store full CV",
+      "Never store personal identifiable information",
+      "Store only hash commitments and metadata"
+    ],
+    "hashing_strategy": {
+      "canonicalization": "Sorted JSON keys, deterministic encoding",
+      "algorithm": "keccak256",
+      "verification": "Client-side recompute and compare with on-chain summaryHash"
+    }
+  },
+
+  "privacy_and_security": {
+    "principles": [
+      "Off-chain storage for sensitive data",
+      "PII redaction before LLM processing",
+      "Prompt injection defense via strict system prompts",
+      "Schema validation for all AI outputs",
+      "Idempotent evaluation jobs"
+    ],
+    "threat_model": [
+      "Prompt injection via CV content",
+      "Replay attacks on payment",
+      "Double evaluation submission",
+      "Model output manipulation"
+    ]
+  },
+
+  "development_phases": [
+    {
+      "phase": "Phase 1 - Product & Security Design",
+      "tasks": [
+        "Define evaluation scoring rubric",
+        "Define on-chain minimal payload",
+        "Design threat model",
+        "Finalize MVP scope"
+      ]
+    },
+    {
+      "phase": "Phase 2 - Backend & Database",
+      "tasks": [
+        "Design DB schema",
+        "Implement authentication",
+        "Implement file upload flow",
+        "Implement evaluation job API"
+      ]
+    },
+    {
+      "phase": "Phase 3 - AI Agent Engine",
+      "tasks": [
+        "Implement CV parsing",
+        "Implement scoring logic",
+        "Generate structured JSON reports",
+        "Implement canonical hashing"
+      ]
+    },
+    {
+      "phase": "Phase 4 - Monad Smart Contracts",
+      "tasks": [
+        "Develop payment contract",
+        "Develop registry contract",
+        "Write unit tests",
+        "Deploy to Monad testnet"
+      ]
+    },
+    {
+      "phase": "Phase 5 - Integration Layer",
+      "tasks": [
+        "Implement Monad RPC interaction",
+        "Listen to contract events",
+        "Trigger evaluation after payment",
+        "Commit evaluation proof"
+      ]
+    },
+    {
+      "phase": "Phase 6 - Frontend & UX",
+      "tasks": [
+        "Wallet connection integration",
+        "Evaluation dashboard",
+        "Proof verification UI",
+        "Error handling & status tracking"
+      ]
+    },
+    {
+      "phase": "Phase 7 - Hardening & Production",
+      "tasks": [
+        "Load testing",
+        "Security audits",
+        "Monitoring setup",
+        "Cost optimization for AI calls"
+      ]
+    }
+  ],
+
+  "mvp_definition": {
+    "features": [
+      "Single job evaluation",
+      "Fixed evaluation fee",
+      "Overall score + strengths/gaps",
+      "On-chain proof commitment",
+      "Monad testnet deployment"
+    ],
+    "success_criteria": [
+      "Evaluation cannot run without payment",
+      "On-chain record matches report hash",
+      "No PII stored on-chain",
+      "Structured JSON output validation passes"
+    ]
+  },
+
+  "future_extensions": [
+    "Recruiter dashboard for candidate ranking",
+    "Multi-job batch evaluation",
+    "Skill taxonomy RAG integration",
+    "Zero-knowledge proof for selective disclosure",
+    "Subscription-based NFT access",
+    "Decentralized identity integration"
+  ]
+}
