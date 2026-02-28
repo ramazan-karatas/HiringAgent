@@ -1,6 +1,6 @@
 # Phase 2 Backend & DB Foundation
 
-Implemented PostgreSQL-backed persistence and evaluation job APIs.
+Implemented SQLAlchemy-backed persistence and evaluation job APIs.
 
 ## Database tables
 
@@ -12,6 +12,8 @@ Implemented PostgreSQL-backed persistence and evaluation job APIs.
 - `audit_logs`
 
 Defined in `backend/app/db/models.py`.
+
+Default runtime uses SQLite for local development. PostgreSQL is supported via `DATABASE_URL`.
 
 ## API endpoints
 

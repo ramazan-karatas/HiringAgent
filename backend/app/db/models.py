@@ -2,11 +2,13 @@ from datetime import datetime
 from enum import Enum
 from uuid import uuid4
 
-from sqlalchemy import DateTime, Enum as SqlEnum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import BigInteger, JSON, DateTime, Enum as SqlEnum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+JSONType = JSON().with_variant(JSONB, "postgresql")
 
 
 def generate_uuid() -> str:
@@ -64,6 +66,7 @@ class Application(Base):
     applicant_user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
     cv_file_url: Mapped[str] = mapped_column(String(1024))
     cv_file_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    cv_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
@@ -73,11 +76,11 @@ class Payment(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
     eval_id: Mapped[str] = mapped_column(String(36), unique=True, index=True)
     payer_user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
-    amount_wei: Mapped[int] = mapped_column(Integer)
+    amount_wei: Mapped[int] = mapped_column(BigInteger)
     tx_hash: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     status: Mapped[PaymentStatus] = mapped_column(SqlEnum(PaymentStatus, name="payment_status"), default=PaymentStatus.pending)
     chain_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    payment_metadata: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
+    payment_metadata: Mapped[dict] = mapped_column("metadata", JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -94,7 +97,9 @@ class Evaluation(Base):
     )
     overall_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     summary_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    onchain_commit_tx_hash: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     report_storage_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    report_payload: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
@@ -111,5 +116,5 @@ class AuditLog(Base):
     entity_type: Mapped[str] = mapped_column(String(64))
     entity_id: Mapped[str] = mapped_column(String(36), index=True)
     action: Mapped[str] = mapped_column(String(100))
-    details: Mapped[dict] = mapped_column(JSONB, default=dict)
+    details: Mapped[dict] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

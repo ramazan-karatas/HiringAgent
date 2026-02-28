@@ -17,6 +17,24 @@ Phase 2 foundation is implemented:
 - Persistence API for user/job/application/payment/evaluation lifecycle.
 - Payment-gated evaluation job creation (`evaluation` cannot be queued without confirmed payment).
 
+Phase 3 deterministic engine scaffold is implemented:
+
+- CV/JD parsing and deterministic explainable scoring.
+- Runnable evaluation endpoint that completes queued jobs.
+- Canonical report hash persisted with full report payload.
+
+Phase 4 smart contracts are implemented:
+
+- `contracts/contracts/EvaluationPayment.sol`
+- `contracts/contracts/EvaluationRegistry.sol`
+- Hardhat tests and deploy script for Monad testnet.
+
+Phase 5 backend-chain integration scaffold is implemented:
+
+- Monad RPC client in backend (`isPaid` and `commitEvaluation` flows).
+- Optional on-chain payment enforcement for evaluation queue/run.
+- Optional on-chain proof commit after evaluation completion.
+
 ## Quick start
 
 1. Create virtual environment and activate it.
@@ -29,3 +47,16 @@ uvicorn app.main:app --reload
 ```
 
 from the `backend/` directory.
+
+## Local database
+
+Default local mode uses SQLite:
+
+- `DATABASE_URL=sqlite:///./blitz_istanbul.db`
+- Tables are created automatically on app startup.
+
+PostgreSQL remains supported by setting a PostgreSQL `DATABASE_URL` and installing optional deps:
+
+```bash
+pip install -e .[postgres]
+```

@@ -1,1 +1,8 @@
 /target
+/.venv
+/.idea
+*.db
+contracts/node_modules
+contracts/artifacts
+contracts/cache
+contracts/coverage
